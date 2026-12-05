@@ -1,0 +1,18 @@
+# Entorno virtual y Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Datos pesados, vídeos y cachés locales
+data/
+src/signs/
+src/signs_cache/
+debug_recordings/
+
+# Variables de entorno y sistema
+.env
+.env.*
+.DS_Store

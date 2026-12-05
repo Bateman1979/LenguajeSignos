@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Control | Transcripción & LSE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0d14;
+      --bg-secondary: #121824;
+      --bg-card: rgba(22, 30, 46, 0.75);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(99, 102, 241, 0.5);
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      width: 100%;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
+    }
+
+    header {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(10, 13, 20, 0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 0.85rem;
+      margin-left: 0.5rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background-color 0.3s;
+    }
+
+    .status-dot.active {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .status-dot.busy {
+      background: var(--warning);
+      box-shadow: 0 0 8px var(--warning);
+    }
+
+    main {
+      flex: 1;
+      padding: 1.25rem 1.75rem;
+      max-width: 1800px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 1.5rem;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 1180px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    select, input[type="text"], input[type="password"], textarea {
+      background: rgba(10, 13, 20, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .hardware-tag {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      font-size: 0.85rem;
+    }
+
+    .hardware-tag .val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Vúmetro de audio */
+    .vu-meter-container {
+      background: rgba(10, 13, 20, 0.8);
+      border-radius: 8px;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .vu-bar-wrapper {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .vu-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--success) 0%, var(--warning) 70%, var(--danger) 95%);
+      transition: width 0.08s ease-out;
+      border-radius: 6px;
+    }
+
+    .vu-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Botones de acción */
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Visor de transcripción */
+    .transcription-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .feed-container {
+      background: rgba(10, 13, 20, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      overflow-y: auto;
+      overflow-x: hidden;
+      min-height: 520px;
+      max-height: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .phrase-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 1.15rem;
+      animation: fadeIn 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
+    .phrase-card.partial {
+      border-left-color: var(--warning);
+      background: rgba(245, 158, 11, 0.05);
+      font-style: italic;
+    }
+
+    .phrase-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      min-width: 0;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .phrase-meta-chips {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-chip {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.68rem;
+    }
+
+    /* Caja destacada para la GLOSA LSE (Resultado Principal de Signos) */
+    .gloss-box {
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
+    .gloss-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tag-gloss {
+      background: rgba(139, 92, 246, 0.25);
+      color: #c4b5fd;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .phrase-gloss {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      line-height: 1.45;
+      font-weight: 600;
+      color: #f1f5f9;
+      letter-spacing: 0.03em;
+      word-spacing: 0.2em;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+    }
+
+    /* Caja de normalización intermedia */
+    .cleaned-box {
+      background: rgba(56, 189, 248, 0.04);
+      border-left: 2px solid #38bdf8;
+      border-radius: 0 6px 6px 0;
+      padding: 0.5rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
+    .phrase-cleaned {
+      font-size: 0.95rem;
+      line-height: 1.4;
+      color: #cbd5e1;
+      font-weight: 400;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+    }
+
+    .tag-cleaned {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-unchanged {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Caja de transcripción cruda de Whisper */
+    .raw-box {
+      background: rgba(255, 255, 255, 0.015);
+      border-left: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 0 6px 6px 0;
+      padding: 0.4rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
+    .phrase-raw {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+    }
+
+    .tag-raw {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+
+    .tag-error {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Galería Visual de Signos LSE */
+    .signs-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      border-radius: 8px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
+    .signs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tag-signs {
+      background: rgba(168, 85, 247, 0.2);
+      color: #d8b4fe;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .signs-mode-toggle {
+      display: flex;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .signs-strip {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(139, 92, 246, 0.3) transparent;
+      min-width: 0;
+      max-width: 100%;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .sign-item-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 125px;
+      max-width: 155px;
+      flex-shrink: 0;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .sign-item-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(139, 92, 246, 0.5);
+    }
+
+    .sign-img-wrapper {
+      width: 100%;
+      height: 110px;
+      background: #0b1120;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .sign-img-wrapper img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: opacity 0.2s ease;
+    }
+
+    .sign-steps-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(0, 0, 0, 0.75);
+      color: #38bdf8;
+      font-size: 0.58rem;
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .sign-video-badge {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(99, 102, 241, 0.9);
+      color: #fff;
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    .sign-word-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .sign-cat-badge {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 1px 5px;
+      border-radius: 3px;
+      text-transform: capitalize;
+    }
+
+    /* Tarjeta para deletreo dactilológico */
+    .dactyl-card {
+      min-width: 160px;
+      max-width: 280px;
+    }
+
+    .dactyl-letters-strip {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding: 2px;
+    }
+
+    .dactyl-letter-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #0b1120;
+      border-radius: 4px;
+      padding: 2px 4px;
+      min-width: 38px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .dactyl-letter-item:hover {
+      background: rgba(139, 92, 246, 0.2);
+    }
+
+    .dactyl-letter-item img {
+      width: 32px;
+      height: 38px;
+      object-fit: contain;
+    }
+
+    .dactyl-letter-char {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    /* Modal de Ampliación de Signos */
+    .sign-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .sign-modal.active {
+      display: flex;
+    }
+
+    .sign-modal-content {
+      background: var(--bg-secondary);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      border-radius: 16px;
+      padding: 1.5rem;
+      max-width: 480px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      position: relative;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .sign-modal-close {
+      position: absolute;
+      top: 0.85rem;
+      right: 1.1rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.8rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .sign-modal-close:hover {
+      color: #fff;
+    }
+
+    .sign-modal-img-box {
+      width: 100%;
+      height: 340px;
+      background: #0a0d14;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sign-modal-img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .sign-modal-info {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .sign-modal-info h3 {
+      font-size: 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.05em;
+      color: #fff;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .file-dropzone {
+      border: 2px dashed var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .file-dropzone:hover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.05);
+    }
+
+    .file-dropzone p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .switch-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(255, 255, 255, 0.15);
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* ==========================================================================
+       Panel Dividido (Split View) & Reproductor Fluido de Signos LSE
+       ========================================================================== */
+    .dashboard-split-view {
+      display: grid;
+      grid-template-columns: minmax(340px, 1fr) minmax(380px, 1.15fr);
+      gap: 1.5rem;
+      min-width: 0;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1380px) {
+      .dashboard-split-view {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .sign-player-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    /* Badges de estado dinámico del reproductor */
+    .badge-player-status {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      letter-spacing: 0.02em;
+      transition: all 0.3s ease;
+    }
+
+    .badge-player-status.status-idle {
+      background: rgba(148, 163, 184, 0.12);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .badge-player-status.status-playing {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+    }
+
+    .badge-player-status.status-paused {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* Escenario Principal del Signo Activo */
+    .sign-stage {
+      background: radial-gradient(circle at 50% 30%, rgba(99, 102, 241, 0.12) 0%, rgba(8, 11, 19, 0.96) 75%);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: var(--radius);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 420px;
+      max-height: 470px;
+      overflow: hidden;
+      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.6), 0 10px 30px rgba(0, 0, 0, 0.35);
+      padding: 1.25rem;
+      box-sizing: border-box;
+    }
+
+    /* Estado en reposo del escenario */
+    .stage-idle-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .stage-idle-icon {
+      font-size: 3.8rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.45));
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 0.85; filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.3)); }
+      50% { transform: scale(1.08); opacity: 1; filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.6)); }
+    }
+
+    .stage-idle-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      letter-spacing: -0.01em;
+    }
+
+    .stage-idle-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      max-width: 320px;
+      line-height: 1.45;
+    }
+
+    /* Contenido Activo con Crossfade Suave */
+    .stage-active-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      position: relative;
+      min-width: 0;
+    }
+
+    .stage-img-viewport {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 250px;
+      max-height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-img-layer {
+      position: absolute;
+      max-width: 95%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      filter: drop-shadow(0 6px 25px rgba(0, 0, 0, 0.7));
+      transition: opacity 0.32s cubic-bezier(0.4, 0, 0.2, 1), transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity, transform;
+    }
+
+    .stage-img-layer.visible {
+      opacity: 1;
+      transform: scale(1);
+      z-index: 2;
+    }
+
+    .stage-img-layer.hidden {
+      opacity: 0;
+      transform: scale(0.96);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .stage-sign-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      width: 100%;
+      text-align: center;
+      z-index: 5;
+    }
+
+    .stage-sign-word {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 25px rgba(139, 92, 246, 0.6);
+      word-break: break-word;
+    }
+
+    .stage-sign-meta-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .badge-source {
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-source.dilse {
+      background: rgba(192, 132, 252, 0.18);
+      color: #d8b4fe;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+    }
+
+    .badge-source.arasaac {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-source.local {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-source.dactyl {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .stage-dactyl-sub {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.15rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    /* Tira de contexto horizontal de la frase */
+    .sign-track-wrapper {
+      background: rgba(10, 13, 20, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 0.75rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .sign-track-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 0.35rem;
+    }
+
+    .sign-track-strip {
+      display: flex;
+      gap: 0.55rem;
+      overflow-x: auto;
+      padding: 0.35rem 0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(139, 92, 246, 0.3) transparent;
+      min-height: 68px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .sign-track-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 0.3rem 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .sign-track-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(139, 92, 246, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .sign-track-item.is-current {
+      background: rgba(139, 92, 246, 0.22);
+      border-color: #a855f7;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+      transform: scale(1.05);
+    }
+
+    .sign-track-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      background: #000;
+      object-fit: contain;
+    }
+
+    .sign-track-word {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    /* Barra de controles de reproducción */
+    .player-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .player-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-player {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.38rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s;
+    }
+
+    .btn-player:hover:not(:disabled) {
+      background: rgba(99, 102, 241, 0.25);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-player:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .player-speed-select {
+      background: rgba(10, 13, 20, 0.9);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn-project-phrase {
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #c4b5fd;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s;
+      margin-top: 0.4rem;
+      width: fit-content;
+      font-weight: 500;
+    }
+
+    .btn-project-phrase:hover {
+      background: rgba(99, 102, 241, 0.28);
+      border-color: #818cf8;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">LS</div>
+      <div>
+        <h1>Traducción & Transcripción en Vivo <span>Panel Gestor</span></h1>
+      </div>
+    </div>
+    <div class="header-status">
+      <div class="status-badge">
+        <div id="statusDot" class="status-dot"></div>
+        <span id="statusText">Conectando...</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Panel Izquierdo: Configuración del Sistema y Normalizador LLM -->
+    <section class="card">
+      <div class="card-title">
+        ⚙️ Configuración del Hardware & ASR
+      </div>
+
+      <!-- Detección de Aceleración -->
+      <div class="hardware-tag">
+        <span>Hardware de IA</span>
+        <span class="val" id="hwType">Detectando...</span>
+      </div>
+
+      <!-- Catálogo de Signos LSE -->
+      <div class="hardware-tag" style="margin-top: 0.5rem; background: rgba(168, 85, 247, 0.08); border-color: rgba(168, 85, 247, 0.25);">
+        <span style="color: #c4b5fd;">🤟 Catálogo LSE</span>
+        <span class="val" id="signsCount" style="color: #d8b4fe;">Cargando...</span>
+      </div>
+
+      <!-- Selección de Micrófono -->
+      <div class="form-group">
+        <label for="micSelect">Micrófono / Entrada de Audio</label>
+        <select id="micSelect">
+          <option value="">Predeterminado del sistema</option>
+        </select>
+      </div>
+
+      <!-- Vúmetro en Tiempo Real -->
+      <div class="vu-meter-container">
+        <div class="vu-labels">
+          <span>Nivel de Entrada</span>
+          <span id="vuDb">-∞ dB</span>
+        </div>
+        <div class="vu-bar-wrapper">
+          <div class="vu-bar" id="vuBar"></div>
+        </div>
+      </div>
+
+      <!-- Selección de Modelo & Cómputo -->
+      <div class="form-group">
+        <label for="modelSelect">Modelo de IA (Whisper)</label>
+        <select id="modelSelect">
+          <option value="base">Base (Rápido, bajo consumo)</option>
+          <option value="small">Small (Equilibrado)</option>
+          <option value="medium">Medium (Alta precisión)</option>
+          <option value="large-v3-turbo">Large-v3-Turbo (Recomendado para GPU)</option>
+          <option value="large-v3">Large-v3 (Máxima fidelidad)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="deviceSelect">Motor de Inferencia</label>
+        <select id="deviceSelect">
+          <option value="cuda">GPU NVIDIA (CUDA - float16)</option>
+          <option value="cpu">Procesador (CPU - int8)</option>
+        </select>
+      </div>
+
+      <!-- Detección de Pausa (Silero VAD) -->
+      <div class="form-group">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label for="silenceSelect">Pausa para cerrar frase</label>
+          <span id="silenceVal" style="font-size: 0.75rem; color: var(--accent); font-family: 'JetBrains Mono', monospace;">1.5s</span>
+        </div>
+        <select id="silenceSelect">
+          <option value="0.8">0.8s (Frases muy rápidas)</option>
+          <option value="1.0">1.0s (Pausa corta)</option>
+          <option value="1.2">1.2s (Pausas moderadas)</option>
+          <option value="1.5" selected>1.5s (Recomendada - Evita fragmentación)</option>
+          <option value="1.8">1.8s (Orador pausado)</option>
+          <option value="2.0">2.0s (Pausa larga continua)</option>
+        </select>
+      </div>
+
+      <!-- Botón para aplicar modelo -->
+      <button class="btn btn-secondary" id="applyModelBtn">
+        🔄 Cargar / Cambiar Modelo
+      </button>
+
+      <!-- Control de Captura -->
+      <div class="btn-group">
+        <button class="btn btn-primary" id="startBtn">
+          ▶ Iniciar Escucha
+        </button>
+        <button class="btn btn-danger" id="stopBtn" disabled>
+          ⏹ Detener
+        </button>
+      </div>
+
+      <!-- Nueva Sección: Normalizador Discursivo & Transcriptor GLOSA LSE -->
+      <div class="card-title" style="margin-top: 0.5rem;">
+        🧠 Normalizador & Glosador LSE (LLM)
+      </div>
+
+      <div class="switch-group">
+        <div>
+          <strong style="font-size: 0.9rem;">Activar Procesamiento LLM</strong>
+          <p style="font-size: 0.75rem; color: var(--text-muted);">Normaliza el habla y transcribe a GLOSA LSE en dos fases</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="llmEnabled">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label for="llmModelSelect">Modelo LLM</label>
+          <button id="syncModelsBtn" type="button" style="background: none; border: none; color: var(--accent); font-size: 0.72rem; cursor: pointer; text-decoration: underline;">
+            🔄 Sincronizar catálogo
+          </button>
+        </div>
+        <select id="llmModelSelect">
+          <option value="gpt-4o-mini">GPT-4o Mini (Recomendado: rápido y preciso)</option>
+          <option value="gpt-4o">GPT-4o (Máxima calidad)</option>
+          <option value="gpt-4-turbo">GPT-4 Turbo</option>
+          <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+          <option value="auto">auto (Enrutamiento automático)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="llmBaseUrl">URL Base de la API</label>
+        <input type="text" id="llmBaseUrl" value="https://api.openai.com/v1">
+      </div>
+
+      <div class="form-group">
+        <label for="llmApiKey">API Key (OpenAI / Compatible)</label>
+        <input type="password" id="llmApiKey" placeholder="Introduce tu clave sk-...">
+      </div>
+
+      <button class="btn btn-secondary" id="saveLlmBtn">
+        💾 Guardar Configuración LLM
+      </button>
+
+      <!-- Subida de Guión de la Ponencia -->
+      <div class="card-title" style="margin-top: 0.5rem;">
+        📄 Guión de la Ponencia (RAG / Sesgo)
+      </div>
+
+      <div class="file-dropzone" id="dropzone" onclick="document.getElementById('scriptFileInput').click()">
+        <p>Arrastra o haz clic para subir el guión oficial (.txt, .md)</p>
+        <input type="file" id="scriptFileInput" accept=".txt,.md" style="display: none;">
+      </div>
+
+      <div class="form-group">
+        <label for="hotwordsInput">Palabras Clave Prioritarias (Hotwords)</label>
+        <input type="text" id="hotwordsInput" placeholder="Separadas por comas (ej. accesibilidad, LSE)">
+      </div>
+
+      <button class="btn btn-secondary" id="updateContextBtn">
+        💾 Actualizar Palabras Clave
+      </button>
+    </section>
+
+    <!-- Contenedor Dividido: Flujo de Discurso (Izquierda) + Visor Fluido de Signos LSE (Derecha) -->
+    <div class="dashboard-split-view">
+      <!-- 1. Flujo del Discurso: Whisper original (crudo), Normalización LLM y Glosas LSE -->
+      <section class="card transcription-panel">
+        <div class="card-title" style="justify-content: space-between;">
+          <span>🎙️ Flujo de Discurso & Glosas LSE</span>
+          <button class="btn btn-secondary" id="clearFeedBtn" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
+            Limpiar Pantalla
+          </button>
+        </div>
+
+        <div class="feed-container" id="feedContainer">
+          <div style="color: var(--text-muted); font-size: 0.9rem; text-align: center; margin-top: auto; margin-bottom: auto;" id="emptyMsg">
+            Pulsa "Iniciar Escucha" para comenzar la captura y transcripción.
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Visor Fluido de Signos LSE: Muestra un signo a la vez con desvanecimiento suave -->
+      <section class="card sign-player-panel">
+        <div class="card-title" style="justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span>🤟 Visor Fluido de Signos</span>
+            <span id="playerLiveBadge" class="badge-player-status status-idle">● En espera</span>
+          </div>
+          <div class="signs-mode-toggle">
+            <button class="mode-btn active" id="btnModePhoto" onclick="signPlayer.setMode('photo')">📷 Foto</button>
+            <button class="mode-btn" id="btnModeDrawing" onclick="signPlayer.setMode('drawing')">✏️ Esquema</button>
+          </div>
+        </div>
+
+        <!-- Escenario de Proyección Dinámico (Un símbolo a la vez con transición suave) -->
+        <div class="sign-stage" id="signStage">
+          <!-- Estado en Reposo -->
+          <div class="stage-idle-state" id="stageIdle">
+            <div class="stage-idle-icon">🤟</div>
+            <div class="stage-idle-title">Lectura Fluida en Tiempo Real</div>
+            <div class="stage-idle-desc">Los signos se proyectarán secuencialmente uno a uno con transición suave para una lectura cómoda.</div>
+          </div>
+
+          <!-- Estado Activo con Doble Capa para Crossfade Impecable -->
+          <div class="stage-active-content" id="stageActive" style="display: none;">
+            <div class="stage-img-viewport" id="stageImgViewport">
+              <img id="stageImgA" class="stage-img-layer visible" alt="Signo LSE A">
+              <img id="stageImgB" class="stage-img-layer hidden" alt="Signo LSE B">
+              <video id="stageVideo" class="stage-img-layer hidden" controls autoplay loop playsinline></video>
+            </div>
+
+            <div class="stage-sign-info">
+              <div class="stage-sign-word" id="stageWord">SIGNO</div>
+              <div class="stage-sign-meta-badges">
+                <span id="stageSourceBadge" class="badge-source dilse">DILSE</span>
+                <span id="stageCategoryBadge" class="sign-cat-badge">Categoría</span>
+              </div>
+              <div id="stageDactylSub" class="stage-dactyl-sub" style="display: none;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tira de Contexto / Cola de la Frase Actual -->
+        <div class="sign-track-wrapper">
+          <div class="sign-track-header">
+            <span id="trackPhraseTitle">Secuencia de la frase actual</span>
+            <span id="trackProgressCounter" style="font-family: 'JetBrains Mono', monospace; color: var(--accent);">0 / 0</span>
+          </div>
+          <div class="sign-track-strip" id="signTrackStrip">
+            <span style="font-size: 0.75rem; color: var(--text-muted); margin: auto;">Sin signos en reproducción</span>
+          </div>
+        </div>
+
+        <!-- Barra de Controles de Reproducción y Cadencia -->
+        <div class="player-controls-bar">
+          <div class="player-btn-group">
+            <button class="btn-player" id="btnPlayerPrev" title="Signo anterior" onclick="signPlayer.stepPrev()">
+              ⏮ Ant.
+            </button>
+            <button class="btn-player" id="btnPlayerToggle" title="Pausar / Reanudar reproducción" onclick="signPlayer.togglePlay()">
+              <span id="playerToggleIcon">⏸</span> <span id="playerToggleText">Pausar</span>
+            </button>
+            <button class="btn-player" id="btnPlayerNext" title="Siguiente signo" onclick="signPlayer.stepNext()">
+              Sig. ⏭
+            </button>
+            <button class="btn-player" id="btnPlayerReplay" title="Repetir la frase actual" onclick="signPlayer.replayCurrent()">
+              🔄 Repetir
+            </button>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.4rem;">
+            <label for="playerSpeedSelect" style="font-size: 0.72rem; color: var(--text-muted);">Cadencia:</label>
+            <select id="playerSpeedSelect" class="player-speed-select" onchange="signPlayer.setSpeed(Number(this.value))">
+              <option value="700">0.7s (Rápida)</option>
+              <option value="1000" selected>1.0s (Normal)</option>
+              <option value="1400">1.4s (Pausada)</option>
+              <option value="1800">1.8s (Lenta)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let ws = null;
+    let isRunning = false;
+    let currentEngineModel = null;
+    let currentEngineDevice = null;
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const vuBar = document.getElementById('vuBar');
+    const vuDb = document.getElementById('vuDb');
+    const micSelect = document.getElementById('micSelect');
+    const modelSelect = document.getElementById('modelSelect');
+    const deviceSelect = document.getElementById('deviceSelect');
+    const hwType = document.getElementById('hwType');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const applyModelBtn = document.getElementById('applyModelBtn');
+    const feedContainer = document.getElementById('feedContainer');
+    const emptyMsg = document.getElementById('emptyMsg');
+
+    // Elementos LLM
+    const llmEnabled = document.getElementById('llmEnabled');
+    const llmModelSelect = document.getElementById('llmModelSelect');
+    const llmBaseUrl = document.getElementById('llmBaseUrl');
+    const llmApiKey = document.getElementById('llmApiKey');
+    const saveLlmBtn = document.getElementById('saveLlmBtn');
+
+    function connectWebSocket() {
+      const loc = window.location;
+      const wsUrl = (loc.protocol === 'https:' ? 'wss://' : 'ws://') + loc.host + '/ws';
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        statusText.innerText = 'Conectado al servidor';
+        statusDot.className = 'status-dot';
+      };
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        if (msg.type === 'audio_level') {
+          updateVuMeter(msg.data);
+        } else if (msg.type === 'status') {
+          statusText.innerText = msg.data;
+          if (msg.data.includes('Transcribiendo')) {
+            statusDot.className = 'status-dot busy';
+          } else if (msg.data.includes('Escuchando')) {
+            statusDot.className = 'status-dot active';
+          }
+        } else if (msg.type === 'transcription') {
+          appendTranscription(msg.data);
+        }
+      };
+
+      ws.onclose = () => {
+        statusText.innerText = 'Desconectado (reintentando...)';
+        statusDot.className = 'status-dot';
+        setTimeout(connectWebSocket, 2000);
+      };
+    }
+
+    function updateVuMeter(rms) {
+      const pct = Math.min(Math.max(rms * 400, 0), 100);
+      vuBar.style.width = pct + '%';
+      if (rms > 0.001) {
+        const db = Math.round(20 * Math.log10(rms));
+        vuDb.innerText = `${db} dB`;
+      } else {
+        vuDb.innerText = '-∞ dB';
+      }
+    }
+
+    let partialCard = null;
+    const phraseHistory = [];
+
+    function projectPhrase(idx) {
+      const p = phraseHistory[idx];
+      if (p && p.signs && p.signs.length && window.signPlayer) {
+        window.signPlayer.enqueuePhrase(p, true);
+      }
+    }
+
+    function appendTranscription(data) {
+      if (emptyMsg) emptyMsg.style.display = 'none';
+
+      if (data.is_partial) {
+        if (!partialCard) {
+          partialCard = document.createElement('div');
+          partialCard.className = 'phrase-card partial';
+          feedContainer.appendChild(partialCard);
+        }
+        partialCard.innerHTML = `
+          <div class="phrase-meta">
+            <span>⏱ ${data.timestamp} (hablando...)</span>
+            <div class="phrase-meta-chips">
+              <span class="meta-chip">⚡ Whisper: ${data.latency}s</span>
+            </div>
+          </div>
+          <div class="phrase-raw">${data.text}</div>
+        `;
+      } else {
+        if (partialCard) {
+          partialCard.remove();
+          partialCard = null;
+        }
+
+        phraseHistory.push(data);
+        const phraseIdx = phraseHistory.length - 1;
+
+        const card = document.createElement('div');
+        card.className = 'phrase-card';
+
+        // Chips de latencias de cada etapa
+        const hasLlm = data.llm_latency !== undefined && data.llm_latency !== null;
+        const hasGloss = data.gloss_latency !== undefined && data.gloss_latency !== null;
+
+        let chipsHtml = `<span class="meta-chip">⚡ ASR: ${data.latency}s</span>`;
+        if (hasLlm && data.llm_status !== 'disabled') {
+          chipsHtml += `<span class="meta-chip">🧠 Limpieza: ${data.llm_latency}s</span>`;
+        }
+        if (hasGloss && data.gloss_status !== 'disabled') {
+          chipsHtml += `<span class="meta-chip" style="color: #c4b5fd;">🤟 Glosa: ${data.gloss_latency}s</span>`;
+        }
+
+        // 1. Bloque GLOSA LSE (Resultado Principal de Signos)
+        let glossHtml = '';
+        if (data.gloss_status === 'ok' && data.gloss_text) {
+          glossHtml = `
+            <div class="gloss-box">
+              <div class="gloss-header">
+                <span class="tag-gloss">🤟 GLOSA LSE</span>
+                <span style="font-size: 0.7rem; color: #a78bfa; font-family: 'JetBrains Mono', monospace;">${data.gloss_latency}s</span>
+              </div>
+              <div class="phrase-gloss">${data.gloss_text}</div>
+            </div>
+          `;
+        } else if (data.gloss_status === 'error') {
+          glossHtml = `
+            <div class="gloss-box" style="border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05);">
+              <div class="gloss-header">
+                <span class="tag-error">⚠️ Error Glosa LSE</span>
+              </div>
+              <div style="font-size: 0.75rem; color: #ef4444; font-family: 'JetBrains Mono', monospace;">${data.gloss_error || 'Error al generar glosa'}</div>
+            </div>
+          `;
+        } else if (data.gloss_status === 'disabled') {
+          glossHtml = `
+            <div class="gloss-box" style="opacity: 0.6; border-style: dashed;">
+              <div class="gloss-header">
+                <span class="tag-gloss" style="opacity: 0.7;">🤟 GLOSA LSE (Inactiva)</span>
+              </div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Activa el procesamiento LLM para transcribir a GLOSA LSE.</div>
+            </div>
+          `;
+        }
+
+        // 2. Bloque Normalización Intermedia
+        let cleanedHtml = '';
+        const llmStatus = data.llm_status || (data.is_cleaned ? 'modified' : 'disabled');
+        if (llmStatus === 'modified') {
+          cleanedHtml = `
+            <div class="cleaned-box">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span class="tag-cleaned">✨ Normalizado (Español)</span>
+                <span style="font-size: 0.68rem; color: #38bdf8; font-family: 'JetBrains Mono', monospace;">${data.llm_latency}s</span>
+              </div>
+              <div class="phrase-cleaned">${data.cleaned_text}</div>
+            </div>
+          `;
+        } else if (llmStatus === 'unchanged') {
+          cleanedHtml = `
+            <div class="cleaned-box">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span class="tag-unchanged">✓ Sin disfluencias</span>
+                <span style="font-size: 0.68rem; color: #10b981; font-family: 'JetBrains Mono', monospace;">${data.llm_latency}s</span>
+              </div>
+              <div class="phrase-cleaned">${data.cleaned_text}</div>
+            </div>
+          `;
+        } else if (llmStatus === 'error') {
+          cleanedHtml = `
+            <div class="cleaned-box" style="border-left-color: #ef4444;">
+              <span class="tag-error">⚠️ Error en normalización</span>
+              <div class="phrase-cleaned">${data.text}</div>
+            </div>
+          `;
+        } else {
+          cleanedHtml = `
+            <div class="cleaned-box" style="border-left-color: var(--border-color); opacity: 0.8;">
+              <span class="tag-raw">Normalización desactivada</span>
+              <div class="phrase-cleaned">${data.text}</div>
+            </div>
+          `;
+        }
+
+        // 3. Bloque Transcripción Whisper Original (Crudo)
+        const rawHtml = `
+          <div class="raw-box">
+            <span class="tag-raw">🎙️ Whisper original (ASR crudo)</span>
+            <div class="phrase-raw">${data.text}</div>
+          </div>
+        `;
+
+        // 4. Botón de Proyección al Visor Fluido
+        let projectBtnHtml = '';
+        if (data.signs && data.signs.length > 0) {
+          projectBtnHtml = `
+            <div style="display: flex; justify-content: flex-end;">
+              <button class="btn-project-phrase" onclick="projectPhrase(${phraseIdx})" title="Cargar y reproducir esta secuencia en el visor de signos">
+                🤟 Proyectar en Visor (${data.signs.length} signos)
+              </button>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="phrase-meta">
+            <span>⏱ ${data.timestamp} (${data.duration}s de locución)</span>
+            <div class="phrase-meta-chips">${chipsHtml}</div>
+          </div>
+          ${glossHtml}
+          ${cleanedHtml}
+          ${rawHtml}
+          ${projectBtnHtml}
+        `;
+        feedContainer.appendChild(card);
+
+        // Envío automático al reproductor de signos secuencial
+        if (data.signs && data.signs.length > 0 && window.signPlayer) {
+          window.signPlayer.enqueuePhrase(data);
+        }
+      }
+      feedContainer.scrollTop = feedContainer.scrollHeight;
+    }
+
+    async function loadSystemInfo() {
+      try {
+        const res = await fetch('/api/system/info');
+        const data = await res.json();
+        
+        const hw = data.hardware;
+        if (hw.cuda_available) {
+          hwType.innerText = `NVIDIA CUDA (${hw.cuda_devices} GPU)`;
+        } else {
+          hwType.innerText = `CPU (${hw.cpu_cores} núcleos)`;
+        }
+
+        // Estadísticas del catálogo de signos LSE
+        if (data.signs_stats) {
+          const signsCount = document.getElementById('signsCount');
+          if (signsCount) {
+            const loc = data.signs_stats.total_local_signs || 0;
+            const dilse = data.signs_stats.total_dilse_signs || 0;
+            const ara = data.signs_stats.total_arasaac_signs || 0;
+            const tot = data.signs_stats.total_lexical_signs || (loc + dilse + ara);
+            signsCount.innerText = `${tot.toLocaleString()} signos (${loc} loc. + ${dilse} DILSE + ${ara.toLocaleString()} ARASAAC)`;
+          }
+        }
+
+        // Respetar la configuración activa del motor proveniente de config.py
+        if (data.engine_state) {
+          if (data.engine_state.current_model) {
+            modelSelect.value = data.engine_state.current_model;
+            currentEngineModel = data.engine_state.current_model;
+          }
+          if (data.engine_state.current_device) {
+            deviceSelect.value = data.engine_state.current_device;
+            currentEngineDevice = data.engine_state.current_device;
+          }
+        }
+
+        micSelect.innerHTML = '<option value="">Predeterminado del sistema</option>';
+        data.audio_devices.forEach(dev => {
+          const opt = document.createElement('option');
+          opt.value = dev.id;
+          opt.innerText = `${dev.name} ${dev.is_default ? '(Por defecto)' : ''}`;
+          micSelect.appendChild(opt);
+        });
+
+        // Configuración de VAD guardada en config.py
+        if (data.engine_state && data.engine_state.vad) {
+          const vadState = data.engine_state.vad;
+          if (vadState.silence_duration) {
+            silenceSelect.value = String(vadState.silence_duration);
+            silenceVal.innerText = vadState.silence_duration + 's';
+          }
+        }
+
+        // Configuración de LLM guardada
+        if (data.engine_state && data.engine_state.llm) {
+          const llmState = data.engine_state.llm;
+          llmEnabled.checked = llmState.enabled;
+          if (llmState.model) {
+            let opt = Array.from(llmModelSelect.options).find(o => o.value === llmState.model);
+            if (!opt) {
+              opt = document.createElement('option');
+              opt.value = llmState.model;
+              opt.innerText = llmState.model;
+              llmModelSelect.appendChild(opt);
+            }
+            llmModelSelect.value = llmState.model;
+          }
+          if (llmState.base_url) llmBaseUrl.value = llmState.base_url;
+          if (llmState.api_key) llmApiKey.value = llmState.api_key;
+        }
+
+      } catch (err) {
+        console.error('Error cargando info del sistema:', err);
+      }
+    }
+
+    const silenceSelect = document.getElementById('silenceSelect');
+    const silenceVal = document.getElementById('silenceVal');
+    silenceSelect.onchange = () => {
+      silenceVal.innerText = silenceSelect.value + 's';
+    };
+
+    startBtn.onclick = async () => {
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      const micId = micSelect.value || null;
+      const silenceDur = parseFloat(silenceSelect.value) || 1.5;
+
+      const model = modelSelect.value;
+      const device = deviceSelect.value;
+      const compute = device === 'cuda' ? 'float16' : 'int8';
+
+      // Si el modelo o motor difiere del cargado en el backend, aplicarlo primero
+      if (currentEngineModel !== model || currentEngineDevice !== device) {
+        statusText.innerText = 'Cargando modelo...';
+        await fetch('/api/engine/load_model', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            model_size: model,
+            device: device,
+            compute_type: compute
+          })
+        });
+        currentEngineModel = model;
+        currentEngineDevice = device;
+      }
+
+      await fetch('/api/engine/start', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          mic_id: micId,
+          silence_duration: silenceDur
+        })
+      });
+      statusDot.className = 'status-dot active';
+      statusText.innerText = 'Escuchando...';
+    };
+
+    stopBtn.onclick = async () => {
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      await fetch('/api/engine/stop', { method: 'POST' });
+      vuBar.style.width = '0%';
+      vuDb.innerText = '-∞ dB';
+      statusDot.className = 'status-dot';
+      statusText.innerText = 'Detenido';
+    };
+
+    applyModelBtn.onclick = async () => {
+      applyModelBtn.disabled = true;
+      statusText.innerText = 'Cargando modelo...';
+      const model = modelSelect.value;
+      const device = deviceSelect.value;
+      const compute = device === 'cuda' ? 'float16' : 'int8';
+
+      await fetch('/api/engine/load_model', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          model_size: model,
+          device: device,
+          compute_type: compute
+        })
+      });
+      currentEngineModel = model;
+      currentEngineDevice = device;
+      applyModelBtn.disabled = false;
+      statusText.innerText = 'Modelo cargado';
+    };
+
+    saveLlmBtn.onclick = async () => {
+      const enabled = llmEnabled.checked;
+      const model = llmModelSelect.value;
+      const baseUrl = llmBaseUrl.value.trim();
+      const apiKey = llmApiKey.value.trim();
+
+      if (enabled && !apiKey) {
+        alert('Por favor introduce tu API Key de FreeLLMAPI para activar la normalización.');
+        return;
+      }
+
+      saveLlmBtn.disabled = true;
+      try {
+        const res = await fetch('/api/engine/llm_config', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            enabled: enabled,
+            api_key: apiKey,
+            model: model,
+            base_url: baseUrl
+          })
+        });
+        const d = await res.json();
+        alert(d.message);
+      } catch (err) {
+        alert('Error al guardar configuración LLM: ' + err);
+      } finally {
+        saveLlmBtn.disabled = false;
+      }
+    };
+
+    document.getElementById('syncModelsBtn').onclick = async () => {
+      const apiKey = llmApiKey.value.trim();
+      const baseUrl = llmBaseUrl.value.trim();
+      const btn = document.getElementById('syncModelsBtn');
+      btn.innerText = '⌛ Consultando...';
+      try {
+        const url = `/api/engine/fetch_models?api_key=${encodeURIComponent(apiKey)}&base_url=${encodeURIComponent(baseUrl)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.models && data.models.length > 0) {
+          llmModelSelect.innerHTML = '<option value="auto">auto (Enrutamiento automático)</option>';
+          data.models.forEach(m => {
+            if (m !== 'auto') {
+              const opt = document.createElement('option');
+              opt.value = m;
+              opt.innerText = m;
+              llmModelSelect.appendChild(opt);
+            }
+          });
+          btn.innerText = `✓ ${data.models.length} modelos`;
+        } else {
+          btn.innerText = '⚠️ Sin modelos';
+        }
+      } catch (e) {
+        btn.innerText = '❌ Error';
+      }
+      setTimeout(() => { btn.innerText = '🔄 Sincronizar catálogo'; }, 3000);
+    };
+
+    document.getElementById('updateContextBtn').onclick = async () => {
+      const hotwords = document.getElementById('hotwordsInput').value.trim() || null;
+      await fetch('/api/engine/context', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ hotwords: hotwords })
+      });
+      alert('Palabras clave actualizadas');
+    };
+
+    document.getElementById('scriptFileInput').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/upload_script', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      alert(`Guión cargado con éxito (${data.characters} caracteres). Contexto inicial inyectado al modelo.`);
+    };
+
+    document.getElementById('clearFeedBtn').onclick = () => {
+      feedContainer.innerHTML = '';
+      phraseHistory.length = 0;
+      if (window.signPlayer) {
+        window.signPlayer.phraseQueue = [];
+      }
+      if (emptyMsg) {
+        feedContainer.appendChild(emptyMsg);
+        emptyMsg.style.display = 'block';
+      }
+    };
+
+    // Gestión del visualizador de Signos LSE
+    let globalSignMode = 'photo'; // 'photo' o 'drawing'
+
+    function renderSignsHtml(signs) {
+      if (!signs || !signs.length) return '';
+
+      let itemsHtml = signs.map((sign) => {
+        if (sign.type === 'sign') {
+          const activeImg = globalSignMode === 'drawing' && sign.drawing ? sign.drawing : (sign.photo || sign.drawing || '');
+          const stepsBadge = (sign.photos && sign.photos.length > 1) 
+            ? `<span class="sign-steps-badge" title="${sign.photos.length} pasos">${sign.photos.length} pasos</span>` 
+            : '';
+          const videoBadge = sign.has_video 
+            ? `<span class="sign-video-badge" title="Vídeo LSE disponible">▶ Vídeo</span>` 
+            : '';
+          let sourceBadge = `<span class="sign-cat-badge">${sign.category}</span>`;
+          if (sign.source === 'arasaac') {
+            sourceBadge = `<span class="sign-cat-badge" style="color: #38bdf8; background: rgba(56, 189, 248, 0.12);">ARASAAC</span>`;
+          } else if (sign.source === 'dilse') {
+            sourceBadge = `<span class="sign-cat-badge" style="color: #c084fc; background: rgba(192, 132, 252, 0.15);">DILSE</span>`;
+          }
+          
+          return `
+            <div class="sign-item-card" title="${sign.matched_key} (${sign.category})">
+              <div class="sign-img-wrapper" onclick="openSignModal('${activeImg}', '${sign.matched_key}', '${sign.category}', '${sign.video || ''}', '${(sign.desc || '').replace(/'/g, "\\'")}')">
+                <img class="sign-img" src="${activeImg}" onerror="this.onerror=null; this.style.opacity='0.25';" data-photo="${sign.photo || ''}" data-drawing="${sign.drawing || ''}" data-video="${sign.video || ''}" data-desc="${(sign.desc || '').replace(/"/g, '&quot;')}" alt="${sign.matched_key}">
+                ${stepsBadge}
+                ${videoBadge}
+              </div>
+              <span class="sign-word-label">${sign.matched_key}</span>
+              ${sourceBadge}
+            </div>
+          `;
+        } else if (sign.type === 'dactylology') {
+          const lettersHtml = (sign.letters || []).map(l => `
+            <div class="dactyl-letter-item" onclick="openSignModal('${l.image || ''}', 'Letra ${l.letter}', 'Alfabeto Dactilológico LSE', '', '')" title="Letra ${l.letter}">
+              <img src="${l.image || ''}" onerror="this.onerror=null; this.style.opacity='0.25';" alt="${l.letter}">
+              <span class="dactyl-letter-char">${l.letter}</span>
+            </div>
+          `).join('');
+
+          return `
+            <div class="sign-item-card dactyl-card">
+              <div class="dactyl-letters-strip">
+                ${lettersHtml}
+              </div>
+              <span class="sign-word-label">${sign.token}</span>
+              <span class="sign-cat-badge" style="color: #38bdf8;">${sign.is_spelled ? 'Deletreo' : 'Dactilológico'}</span>
+            </div>
+          `;
+        }
+        return '';
+      }).join('');
+
+      return `
+        <div class="signs-box">
+          <div class="signs-header">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="tag-signs">🤟 SECUENCIA DE SIGNOS LSE</span>
+              <span style="font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">${signs.length} elementos</span>
+            </div>
+            <div class="signs-mode-toggle">
+              <button class="mode-btn ${globalSignMode === 'photo' ? 'active' : ''}" onclick="setCardSignMode(this, 'photo')">📷 Foto</button>
+              <button class="mode-btn ${globalSignMode === 'drawing' ? 'active' : ''}" onclick="setCardSignMode(this, 'drawing')">✏️ Esquema</button>
+            </div>
+          </div>
+          <div class="signs-strip">
+            ${itemsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function setCardSignMode(btn, mode) {
+      globalSignMode = mode;
+      const signsBox = btn.closest('.signs-box');
+      if (!signsBox) return;
+
+      signsBox.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const imgs = signsBox.querySelectorAll('.sign-img');
+      imgs.forEach(img => {
+        const targetSrc = mode === 'drawing' ? (img.dataset.drawing || img.dataset.photo) : (img.dataset.photo || img.dataset.drawing);
+        if (targetSrc) {
+          img.src = targetSrc;
+          const wrapper = img.closest('.sign-img-wrapper');
+          if (wrapper) {
+            const label = wrapper.nextElementSibling ? wrapper.nextElementSibling.innerText : '';
+            const cat = wrapper.parentElement.querySelector('.sign-cat-badge') ? wrapper.parentElement.querySelector('.sign-cat-badge').innerText : '';
+            const video = img.dataset.video || '';
+            const desc = img.dataset.desc || '';
+            wrapper.onclick = () => openSignModal(targetSrc, label, cat, video, desc);
+          }
+        }
+      });
+    }
+
+    function openSignModal(imgUrl, title, cat, videoUrl, desc) {
+      const modal = document.getElementById('signModal');
+      const img = document.getElementById('signModalImg');
+      const video = document.getElementById('signModalVideo');
+      const titleEl = document.getElementById('signModalTitle');
+      const catEl = document.getElementById('signModalCat');
+      const descEl = document.getElementById('signModalDesc');
+
+      titleEl.innerText = title || 'Signo';
+      catEl.innerText = cat || '';
+      descEl.innerText = desc || '';
+
+      if (videoUrl) {
+        img.style.display = 'none';
+        video.src = videoUrl;
+        video.style.display = 'block';
+        video.play().catch(() => {});
+      } else if (imgUrl) {
+        video.pause();
+        video.src = '';
+        video.style.display = 'none';
+        img.src = imgUrl;
+        img.style.display = 'block';
+      }
+      modal.classList.add('active');
+    }
+
+    function closeSignModal() {
+      const modal = document.getElementById('signModal');
+      const video = document.getElementById('signModalVideo');
+      if (video) {
+        video.pause();
+        video.src = '';
+      }
+      modal.classList.remove('active');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSignModal();
+    });
+
+    // =========================================================================
+    // Reproductor Secuencial Fluido de Signos LSE (SignStreamPlayer)
+    // =========================================================================
+    class SignStreamPlayer {
+      constructor() {
+        this.phraseQueue = [];
+        this.currentPhrase = null;
+        this.flatTokens = [];
+        this.currentIndex = 0;
+        this.isPlaying = true;
+        this.timer = null;
+        this.durationMs = 1000;
+        this.activeLayer = 'A'; // 'A' o 'B' para alternar capas en crossfade
+
+        // Elementos DOM
+        this.stage = document.getElementById('signStage');
+        this.stageIdle = document.getElementById('stageIdle');
+        this.stageActive = document.getElementById('stageActive');
+        this.stageImgViewport = document.getElementById('stageImgViewport');
+        this.stageImgA = document.getElementById('stageImgA');
+        this.stageImgB = document.getElementById('stageImgB');
+        this.stageVideo = document.getElementById('stageVideo');
+        this.stageWord = document.getElementById('stageWord');
+        this.stageSourceBadge = document.getElementById('stageSourceBadge');
+        this.stageCategoryBadge = document.getElementById('stageCategoryBadge');
+        this.stageDactylSub = document.getElementById('stageDactylSub');
+        this.signTrackStrip = document.getElementById('signTrackStrip');
+        this.trackPhraseTitle = document.getElementById('trackPhraseTitle');
+        this.trackProgressCounter = document.getElementById('trackProgressCounter');
+        this.playerLiveBadge = document.getElementById('playerLiveBadge');
+        this.playerToggleIcon = document.getElementById('playerToggleIcon');
+        this.playerToggleText = document.getElementById('playerToggleText');
+
+        // Al hacer clic en el visor activo, permitir ampliar o reproducir vídeo en modal
+        if (this.stageImgViewport) {
+          this.stageImgViewport.style.cursor = 'pointer';
+          this.stageImgViewport.title = 'Haz clic para ampliar o reproducir vídeo';
+          this.stageImgViewport.onclick = () => {
+            const token = this.flatTokens[this.currentIndex];
+            if (token) {
+              const activeImg = (globalSignMode === 'drawing' && token.drawing) ? token.drawing : (token.photo || token.image || token.drawing || '');
+              openSignModal(activeImg, token.word, token.category, token.video || '', token.desc || '');
+            }
+          };
+        }
+      }
+
+      _flattenSigns(signs) {
+        if (!signs || !signs.length) return [];
+        const units = [];
+        signs.forEach((sign, sIdx) => {
+          if (sign.type === 'sign') {
+            units.push({
+              type: 'sign',
+              word: sign.matched_key || sign.token || 'SIGNO',
+              category: sign.category || 'General',
+              source: sign.source || 'local',
+              photo: sign.photo || '',
+              drawing: sign.drawing || '',
+              video: sign.video || '',
+              has_video: Boolean(sign.has_video),
+              desc: sign.desc || '',
+              signIndex: sIdx
+            });
+          } else if (sign.type === 'dactylology') {
+            const letters = sign.letters || [];
+            if (letters.length > 0) {
+              letters.forEach((l, lIdx) => {
+                units.push({
+                  type: 'dactyl_letter',
+                  letter: l.letter,
+                  image: l.image || '',
+                  word: l.letter,
+                  category: 'Alfabeto Dactilológico LSE',
+                  source: 'dactyl',
+                  dactylInfo: `Letra ${l.letter} (${lIdx + 1}/${letters.length}) de "${sign.token}"`,
+                  parentWord: sign.token,
+                  signIndex: sIdx
+                });
+              });
+            }
+          }
+        });
+        return units;
+      }
+
+      enqueuePhrase(phraseData, forceNow = false) {
+        if (!phraseData.signs || !phraseData.signs.length) return;
+
+        if (forceNow) {
+          this.clearTimer();
+          this.phraseQueue = [];
+          this._startPhrase(phraseData);
+          return;
+        }
+
+        this.phraseQueue.push(phraseData);
+        if (!this.currentPhrase) {
+          const next = this.phraseQueue.shift();
+          this._startPhrase(next);
+        }
+      }
+
+      _startPhrase(phrase) {
+        if (!phrase) {
+          this.currentPhrase = null;
+          this.flatTokens = [];
+          this.currentIndex = 0;
+          this._showIdle();
+          return;
+        }
+
+        this.currentPhrase = phrase;
+        this.flatTokens = this._flattenSigns(phrase.signs);
+        this.currentIndex = 0;
+
+        if (!this.flatTokens.length) {
+          this._onPhraseFinished();
+          return;
+        }
+
+        this._renderTrack();
+        this._updateBadge('playing', `● Reproduciendo (${this.flatTokens.length} signos)`);
+        this._showCurrentToken();
+
+        if (this.isPlaying) {
+          this._scheduleNext();
+        }
+      }
+
+      _showIdle() {
+        this.stageIdle.style.display = 'flex';
+        this.stageActive.style.display = 'none';
+        this._updateBadge('idle', '● En espera');
+        this.trackPhraseTitle.innerText = 'Secuencia de la frase actual';
+        this.trackProgressCounter.innerText = '0 / 0';
+        this.signTrackStrip.innerHTML = '<span style="font-size: 0.75rem; color: var(--text-muted); margin: auto;">Sin signos en reproducción</span>';
+      }
+
+      _renderTrack() {
+        if (!this.flatTokens.length) {
+          this.signTrackStrip.innerHTML = '<span style="font-size: 0.75rem; color: var(--text-muted); margin: auto;">Sin signos</span>';
+          return;
+        }
+
+        this.signTrackStrip.innerHTML = this.flatTokens.map((t, idx) => {
+          const imgUrl = (globalSignMode === 'drawing' && t.drawing) ? t.drawing : (t.photo || t.image || t.drawing || '');
+          const thumbHtml = imgUrl 
+            ? `<img class="sign-track-thumb" src="${imgUrl}" alt="${t.word}" onerror="this.style.opacity='0.2';">`
+            : `<div class="sign-track-thumb" style="display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.04);font-size:0.75rem;">🔤</div>`;
+          return `
+            <div class="sign-track-item ${idx === this.currentIndex ? 'is-current' : ''}" id="trackItem_${idx}" onclick="signPlayer.jumpToToken(${idx})" title="${t.word}">
+              ${thumbHtml}
+              <span class="sign-track-word">${t.word}</span>
+            </div>
+          `;
+        }).join('');
+
+        const phraseSummary = this.currentPhrase.gloss_text || this.currentPhrase.text || 'Frase en curso';
+        this.trackPhraseTitle.innerText = phraseSummary.length > 36 ? phraseSummary.slice(0, 36) + '…' : phraseSummary;
+      }
+
+      _showCurrentToken() {
+        if (!this.flatTokens || !this.flatTokens[this.currentIndex]) return;
+        const token = this.flatTokens[this.currentIndex];
+
+        this.stageIdle.style.display = 'none';
+        this.stageActive.style.display = 'flex';
+
+        // Determinar imagen según modo activo
+        const targetImg = (globalSignMode === 'drawing' && token.drawing) ? token.drawing : (token.photo || token.image || token.drawing || '');
+
+        // Crossfade suave alternando entre capa A y capa B
+        const currentLayer = this.activeLayer === 'A' ? this.stageImgA : this.stageImgB;
+        const nextLayer = this.activeLayer === 'A' ? this.stageImgB : this.stageImgA;
+
+        if (targetImg) {
+          nextLayer.style.display = 'block';
+          nextLayer.onerror = () => {
+            nextLayer.style.opacity = '0';
+          };
+          nextLayer.onload = () => {
+            nextLayer.style.opacity = '1';
+          };
+          nextLayer.src = targetImg;
+        } else {
+          nextLayer.style.display = 'none';
+        }
+        nextLayer.alt = token.word;
+
+        // Desvanecimiento suave
+        nextLayer.classList.remove('hidden');
+        nextLayer.classList.add('visible');
+
+        currentLayer.classList.remove('visible');
+        currentLayer.classList.add('hidden');
+
+        this.activeLayer = this.activeLayer === 'A' ? 'B' : 'A';
+
+        // Actualizar datos del signo
+        this.stageWord.innerText = token.word;
+
+        this.stageSourceBadge.className = `badge-source ${token.source}`;
+        this.stageSourceBadge.innerText = token.source === 'dilse' ? 'DILSE' : (token.source === 'arasaac' ? 'ARASAAC' : (token.source === 'dactyl' ? 'DACTILOLÓGICO' : 'LOCAL'));
+        this.stageCategoryBadge.innerText = token.category;
+
+        if (token.type === 'dactyl_letter') {
+          this.stageDactylSub.style.display = 'block';
+          this.stageDactylSub.innerText = token.dactylInfo;
+        } else {
+          this.stageDactylSub.style.display = 'none';
+        }
+
+        // Progreso numérico
+        this.trackProgressCounter.innerText = `${this.currentIndex + 1} / ${this.flatTokens.length}`;
+
+        // Resaltar en la tira inferior y scroll automático
+        const items = this.signTrackStrip.querySelectorAll('.sign-track-item');
+        items.forEach((item, i) => {
+          if (i === this.currentIndex) {
+            item.classList.add('is-current');
+            item.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          } else {
+            item.classList.remove('is-current');
+          }
+        });
+      }
+
+      _scheduleNext() {
+        this.clearTimer();
+        if (!this.isPlaying) return;
+
+        let delay = this.durationMs;
+
+        // Si hay varias frases acumuladas en cola, acelerar suavemente la cadencia
+        if (this.phraseQueue.length > 2) {
+          delay = Math.max(500, Math.round(this.durationMs * 0.65));
+        } else if (this.phraseQueue.length > 0) {
+          delay = Math.max(650, Math.round(this.durationMs * 0.85));
+        }
+
+        // En caso de letra dactilológica dentro de una palabra, cadencia ágil (60%)
+        const currentToken = this.flatTokens[this.currentIndex];
+        if (currentToken && currentToken.type === 'dactyl_letter') {
+          delay = Math.max(380, Math.round(delay * 0.6));
+        }
+
+        this.timer = setTimeout(() => {
+          this.stepNext();
+        }, delay);
+      }
+
+      stepNext() {
+        this.clearTimer();
+        if (!this.flatTokens || !this.flatTokens.length) return;
+
+        if (this.currentIndex < this.flatTokens.length - 1) {
+          this.currentIndex++;
+          this._showCurrentToken();
+          if (this.isPlaying) {
+            this._scheduleNext();
+          }
+        } else {
+          this._onPhraseFinished();
+        }
+      }
+
+      stepPrev() {
+        this.clearTimer();
+        if (!this.flatTokens || !this.flatTokens.length) return;
+
+        if (this.currentIndex > 0) {
+          this.currentIndex--;
+          this._showCurrentToken();
+          if (this.isPlaying) {
+            this._scheduleNext();
+          }
+        }
+      }
+
+      _onPhraseFinished() {
+        this._updateBadge('idle', '✓ Frase completada');
+        if (this.phraseQueue.length > 0) {
+          setTimeout(() => {
+            const next = this.phraseQueue.shift();
+            this._startPhrase(next);
+          }, 350);
+        } else {
+          this.timer = setTimeout(() => {
+            if (this.phraseQueue.length === 0) {
+              this.currentPhrase = null;
+              this._showIdle();
+            }
+          }, 3000);
+        }
+      }
+
+      jumpToToken(index) {
+        this.clearTimer();
+        if (index >= 0 && index < this.flatTokens.length) {
+          this.currentIndex = index;
+          this._showCurrentToken();
+          if (this.isPlaying) {
+            this._scheduleNext();
+          }
+        }
+      }
+
+      togglePlay() {
+        this.isPlaying = !this.isPlaying;
+        if (this.isPlaying) {
+          this.playerToggleIcon.innerText = '⏸';
+          this.playerToggleText.innerText = 'Pausar';
+          this._updateBadge('playing', '● Reproduciendo');
+          this._scheduleNext();
+        } else {
+          this.clearTimer();
+          this.playerToggleIcon.innerText = '▶';
+          this.playerToggleText.innerText = 'Reanudar';
+          this._updateBadge('paused', '⏸ En pausa');
+        }
+      }
+
+      replayCurrent() {
+        this.clearTimer();
+        if (this.currentPhrase && this.flatTokens.length) {
+          this.currentIndex = 0;
+          this.isPlaying = true;
+          this.playerToggleIcon.innerText = '⏸';
+          this.playerToggleText.innerText = 'Pausar';
+          this._updateBadge('playing', '● Reproduciendo');
+          this._showCurrentToken();
+          this._scheduleNext();
+        }
+      }
+
+      setSpeed(ms) {
+        this.durationMs = ms;
+        if (this.isPlaying) {
+          this._scheduleNext();
+        }
+      }
+
+      setMode(mode) {
+        globalSignMode = mode;
+        document.getElementById('btnModePhoto').classList.toggle('active', mode === 'photo');
+        document.getElementById('btnModeDrawing').classList.toggle('active', mode === 'drawing');
+        if (this.flatTokens && this.flatTokens.length) {
+          this._showCurrentToken();
+          this._renderTrack();
+        }
+      }
+
+      _updateBadge(state, text) {
+        this.playerLiveBadge.className = `badge-player-status status-${state}`;
+        this.playerLiveBadge.innerText = text;
+      }
+
+      clearTimer() {
+        if (this.timer) {
+          clearTimeout(this.timer);
+          this.timer = null;
+        }
+      }
+    }
+
+    // Instanciar el reproductor en el contexto global
+    window.signPlayer = new SignStreamPlayer();
+
+    loadSystemInfo();
+    connectWebSocket();
+  </script>
+
+  <!-- Modal Ligero para Ampliar Signos e interactuar con Vídeos -->
+  <div id="signModal" class="sign-modal" onclick="closeSignModal(event)">
+    <div class="sign-modal-content" onclick="event.stopPropagation()">
+      <button class="sign-modal-close" onclick="closeSignModal()">&times;</button>
+      <div class="sign-modal-img-box">
+        <img id="signModalImg" src="" alt="Signo Ampliado" style="display: none;">
+        <video id="signModalVideo" src="" controls autoplay loop playsinline style="display: none; width: 100%; height: 100%; object-fit: contain;"></video>
+      </div>
+      <div class="sign-modal-info">
+        <h3 id="signModalTitle">SIGNO</h3>
+        <span id="signModalCat" class="sign-cat-badge">Categoría</span>
+        <p id="signModalDesc" style="font-size: 0.8rem; color: var(--text-muted); text-align: center; max-width: 440px; line-height: 1.4; margin-top: 0.35rem;"></p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
